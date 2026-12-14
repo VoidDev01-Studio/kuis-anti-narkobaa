@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kuis Anti Narkoba</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(135deg, #0f766e, #164e63);
+}
+
+/* ================= OPENING ================= */
+
+.opening-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    color: white;
+    background:
+        radial-gradient(circle at 20% 20%, rgba(45,212,191,.25), transparent 30%),
+        radial-gradient(circle at 80% 80%, rgba(56,189,248,.25), transparent 30%),
+        linear-gradient(135deg, #064e3b, #0f172a);
+    animation: openingFadeIn .8s ease;
+}
+
+.opening-content {
+    width: min(90%, 650px);
+    animation: zoomIn 1s ease;
+}
+
+.shield {
+    font-size: 90px;
+    animation: float 2s ease-in-out infinite,
+               pulse 1.8s infinite;
+}
+
+.opening-content h1 {
+    color: white;
+    font-size: clamp(32px, 7vw, 64px);
+    margin: 10px 0;
+    letter-spacing: 3px;
+    animation: glow 2s ease-in-out infinite alternate;
+}
+
+.opening-content p {
+    font-size: 21px;
+    margin: 10px 0 25px;
+}
+
+.loading-bar {
+    width: min(360px, 80%);
+    height: 7px;
+    margin: 0 auto 25px;
+    background: rgba(255,255,255,.2);
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.loading-bar span {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: white;
+    border-radius: 20px;
+    animation: loading 1.8s ease forwards;
+}
+
+#startBtn {
+    border: 0;
+    padding: 16px 32px;
+    border-radius: 50px;
+    background: white;
+    color: #0f766e;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 8px 25px rgba(0,0,0,.25);
+    transition: .25s;
+}
+
+#startBtn:hover {
+    transform: translateY(-4px) scale(1.05);
+}
+
+/* ================= CONTAINER ================= */
+
+.container {
+    width: 90%;
+    max-width: 700px;
+    background: white;
+    padding: 30px;
+    border-radius: 20px;
+    box-shadow: 0 15px 40px rgba(0,0,0,.25);
+    animation: cardEnter .7s ease;
+}
+
+h1 {
+    text-align: center;
+    color: #0f766e;
+    margin-top: 0;
+}
+
+.subtitle {
+    text-align: center;
+    color: #555;
+}
+
+.info {
+    display: flex;
+    justify-content: space-between;
+    margin: 20px 0;
+    font-weight: bold;
+}
+
+#question {
+    font-size: 21px;
+    font-weight: bold;
+    margin: 25px 0;
+}
+
+.option {
+    display: block;
+    width: 100%;
+    margin: 12px 0;
+    padding: 15px;
+    border: 2px solid #ddd;
+    border-radius: 12px;
+    background: white;
+    text-align: left;
+    cursor: pointer;
+    font-size: 16px;
+    transition: .2s;
+    animation: optionEnter .4s ease both;
+}
+
+.option:hover {
+    background: #f0fdfa;
+    border-color: #0f766e;
+    transform: translateX(5px);
+}
+
+.option.correct {
+    background: #dcfce7;
+    border-color: #16a34a;
+    animation: correctPulse .55s ease;
+}
+
+.option.wrong {
+    background: #fee2e2;
+    border-color: #dc2626;
+    animation: wrongShake .45s ease;
+}
+
+/* ================= FEEDBACK ================= */
+
+.feedback {
+    min-height: 45px;
+    margin-top: 15px;
+    padding: 12px;
+    border-radius: 12px;
+    text-align: center;
+    font-weight: bold;
+    display: none;
+    animation: feedbackPop .4s ease;
+}
+
+.feedback.correct-feedback {
+    display: block;
+    background: #dcfce7;
+    color: #166534;
+    border: 2px solid #22c55e;
+}
+
+.feedback.wrong-feedback {
+    display: block;
+    background: #fee2e2;
+    color: #991b1b;
+    border: 2px solid #ef4444;
+}
+
+/* ================= BUTTON ================= */
+
+#nextBtn,
+#restartBtn {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 12px;
+    background: #0f766e;
+    color: white;
+    font-size: 17px;
+    cursor: pointer;
+    margin-top: 20px;
+    transition: .25s;
+}
+
+#nextBtn:hover,
+#restartBtn:hover {
+    background: #115e59;
+    transform: translateY(-2px);
+}
+
+#nextBtn {
+    display: none;
+}
+
+/* ================= HASIL ================= */
+
+#result {
+    text-align: center;
+    display: none;
+}
+
+.score {
+    font-size: 42px;
+    font-weight: bold;
+    color: #0f766e;
+    margin: 20px;
+    animation: scorePop .7s ease;
+}
+
+.message {
+    font-size: 18px;
+    margin-bottom: 20px;
+}
+
+/* ================= PENUTUP ================= */
+
+.closing {
+    margin: 25px 0;
+    padding: 22px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, #f0fdfa, #ecfeff);
+    border: 2px solid #ccfbf1;
+    animation: closingEnter .8s ease;
+}
+
+.closing-icon {
+    font-size: 55px;
+    animation: float 2s ease-in-out infinite;
+}
+
+.closing h2 {
+    color: #0f766e;
+    margin: 10px 0;
+}
+
+.closing p {
+    color: #475569;
+    line-height: 1.6;
+}
+
+.closing-motto {
+    font-weight: bold;
+    color: #0f766e !important;
+    font-size: 18px;
+}
+
+/* ================= ANIMASI ================= */
+
+@keyframes openingFadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes zoomIn {
+    from {
+        opacity: 0;
+        transform: scale(.7);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes float {
+    0%,100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-12px);
+    }
+}
+
+@keyframes pulse {
+    0%,100% {
+        filter: drop-shadow(0 0 10px rgba(255,255,255,.2));
+    }
+
+    50% {
+        filter: drop-shadow(0 0 30px rgba(255,255,255,.7));
+    }
+}
+
+@keyframes glow {
+    from {
+        text-shadow: 0 0 5px rgba(255,255,255,.2);
+    }
+
+    to {
+        text-shadow: 0 0 25px rgba(255,255,255,.8);
+    }
+}
+
+@keyframes loading {
+    from {
+        width: 0;
+    }
+
+    to {
+        width: 100%;
+    }
+}
+
+@keyframes cardEnter {
+    from {
+        opacity: 0;
+        transform: translateY(25px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes optionEnter {
+    from {
+        opacity: 0;
+        transform: translateX(-20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes correctPulse {
+    0% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.03);
+    }
+
+    100% {
+        transform: scale(1);
+    }
+}
+
+@keyframes wrongShake {
+    0%,100% {
+        transform: translateX(0);
+    }
+
+    25% {
+        transform: translateX(-8px);
+    }
+
+    75% {
+        transform: translateX(8px);
+    }
+}
+
+@keyframes feedbackPop {
+    from {
+        opacity: 0;
+        transform: scale(.85);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes scorePop {
+    from {
+        transform: scale(.5);
+        opacity: 0;
+    }
+
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+@keyframes closingEnter {
+    from {
+        opacity: 0;
+        transform: translateY(25px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- ================= OPENING ================= -->
+
+<div id="opening" class="opening-screen">
+
+    <div class="opening-content">
+
+        <div class="shield">🛡️</div>
+
+        <h1>QUIZ ANTI NARKOBA</h1>
+
+        <p>
+            Berani Menolak, Berani Sehat!
+        </p>
+
+        <div class="loading-bar">
+            <span></span>
+        </div>
+
+        <button id="startBtn" onclick="startGame()">
+            🚀 MULAI KUIS
+        </button>
+
+    </div>
+
+</div>
+
+
+<!-- ================= GAME ================= -->
+
+<div class="container">
+
+    <div id="quizBox">
+
+        <h1>🛡️ Kuis Anti Narkoba</h1>
+
+        <p class="subtitle">
+            Uji pengetahuanmu tentang bahaya dan larangan
+            penyalahgunaan obat-obatan terlarang.
+        </p>
+
+        <div class="info">
+
+            <span id="number">
+                Soal 1/10
+            </span>
+
+            <span id="score">
+                Skor: 0
+            </span>
+
+        </div>
+
+        <div id="question"></div>
+
+        <div id="options"></div>
+
+        <div id="feedback" class="feedback"></div>
+
+        <button id="nextBtn" onclick="nextQuestion()">
+            Soal Berikutnya ➡️
+        </button>
+
+    </div>
+
+
+    <!-- ================= HASIL ================= -->
+
+    <div id="result">
+
+        <h1>🏆 Hasil Kuis</h1>
+
+        <div class="score" id="finalScore">
+            0
+        </div>
+
+        <div class="message" id="message"></div>
+
+        <div class="closing">
+
+            <div class="closing-icon">
+                🛡️
+            </div>
+
+            <h2>
+                Terima Kasih Sudah Bermain!
+            </h2>
+
+            <p>
+                Ingat: jauhi narkoba, pilih pergaulan yang sehat,
+                dan berani berkata <strong>TIDAK</strong>
+                pada obat-obatan terlarang.
+            </p>
+
+            <p class="closing-motto">
+                💚 Sehat Hari Ini, Cerah Masa Depan!
+            </p>
+
+        </div>
+
+        <button id="restartBtn" onclick="restartGame()">
+            🔄 Main Lagi
+        </button>
+
+    </div>
+
+</div>
+
+
+<script>
+
+/* ================= DATA SOAL ================= */
+
+const questions = [
+
+    {
+        question:
+        "Apa tujuan utama larangan penggunaan obat-obatan terlarang?",
+
+        options: [
+            "Melindungi kesehatan dan keselamatan masyarakat",
+            "Meningkatkan penjualan obat terlarang",
+            "Mendorong penggunaan tanpa pengawasan",
+            "Membuat obat terlarang lebih mudah diperoleh"
+        ],
+
+        answer: 0
+    },
+
+
+    {
+        question:
+        "Apa tindakan yang tepat jika seseorang ditawari narkoba oleh temannya?",
+
+        options: [
+            "Menolak dan menjauh dari situasi tersebut",
+            "Mencoba sedikit untuk mengetahui efeknya",
+            "Menyimpan narkoba tersebut untuk nanti",
+            "Mengajak teman lain untuk mencoba"
+        ],
+
+        answer: 0
+    },
+
+
+    {
+        question:
+        "Salah satu dampak penyalahgunaan narkoba adalah...",
+
+        options: [
+            "Gangguan kesehatan dan fungsi tubuh",
+            "Tubuh selalu menjadi lebih sehat",
+            "Kemampuan belajar selalu meningkat",
+            "Tidak pernah menimbulkan risiko"
+        ],
+
+        answer: 0
+    },
+
+
+    {
+        question:
+        "Apa yang sebaiknya dilakukan untuk mencegah penyalahgunaan narkoba pada remaja?",
+
+        options: [
+            "Membangun pergaulan sehat dan mencari informasi yang benar",
+            "Mengikuti semua ajakan teman",
+            "Mencoba narkoba secara bergantian",
+            "Mengabaikan informasi tentang narkoba"
+        ],
+
+        answer: 0
+    },
+
+
+    {
+        question:
+        "Mengapa kita harus berhati-hati terhadap obat yang tidak digunakan sesuai aturan?",
+
+        options: [
+            "Karena penggunaan yang salah dapat membahayakan kesehatan",
+            "Karena semua obat pasti tidak berguna",
+            "Karena obat hanya boleh dibuang setelah dibeli",
+            "Karena obat tidak boleh digunakan dalam kondisi apa pun"
+        ],
+
+        answer: 0
+    },
+
+
+    {
+        question:
+        "Jika menemukan informasi tentang narkoba di internet, sikap yang tepat adalah...",
+
+        options: [
+            "Memeriksa kebenaran informasi dari sumber terpercaya",
+            "Langsung mempercayai semua informasi",
+            "Menyebarkan semua informasi tanpa membaca",
+            "Mengikuti petunjuk penggunaan narkoba"
+        ],
+
+        answer: 0
+    },
+
+
+    {
+        question:
+        "Apa yang dapat dilakukan jika teman mengalami masalah terkait penyalahgunaan narkoba?",
+
+        options: [
+            "Mendorongnya mencari bantuan dari orang dewasa atau tenaga profesional",
+            "Menyuruhnya menyembunyikan masalah tersebut",
+            "Menghakimi dan menjauhinya tanpa bantuan",
+            "Menyarankan mencoba zat lain"
+        ],
+
+        answer: 0
+    },
+
+
+    {
+        question:
+        "Sikap yang tepat terhadap narkoba ilegal adalah...",
+
+        options: [
+            "Menjauhi dan tidak menyalahgunakannya",
+            "Mencobanya sekali saja",
+            "Menyimpannya untuk teman",
+            "Menggunakannya tanpa pengawasan"
+        ],
+
+        answer: 0
+    },
+
+
+    {
+        question:
+        "Mengapa lingkungan pertemanan dapat berperan dalam pencegahan penyalahgunaan narkoba?",
+
+        options: [
+            "Teman yang positif dapat mendukung perilaku sehat",
+            "Semua teman pasti menyebabkan penyalahgunaan",
+            "Pertemanan membuat aturan menjadi tidak berlaku",
+            "Teman selalu dapat menggantikan bantuan profesional"
+        ],
+
+        answer: 0
+    },
+
+
+    {
+        question:
+        "Pesan utama yang tepat dalam kampanye pencegahan narkoba adalah...",
+
+        options: [
+            "Jauhi narkoba dan pilih kehidupan yang sehat",
+            "Coba narkoba untuk mendapatkan pengalaman",
+            "Gunakan narkoba tanpa batasan",
+            "Abaikan bahaya narkoba"
+        ],
+
+        answer: 0
+    }
+
+];
+
+
+/* ================= VARIABEL ================= */
+
+let currentQuestion = 0;
+let score = 0;
+
+
+/* ================= ELEMENT HTML ================= */
+
+const questionElement =
+    document.getElementById("question");
+
+const optionsElement =
+    document.getElementById("options");
+
+const nextButton =
+    document.getElementById("nextBtn");
+
+const scoreElement =
+    document.getElementById("score");
+
+const numberElement =
+    document.getElementById("number");
+
+const feedbackElement =
+    document.getElementById("feedback");
+
+
+/* ================= MULAI GAME ================= */
+
+function startGame() {
+
+    const opening =
+        document.getElementById("opening");
+
+    opening.style.transition =
+        "opacity .6s ease, transform .6s ease";
+
+    opening.style.opacity = "0";
+
+    opening.style.transform =
+        "scale(1.08)";
+
+    setTimeout(() => {
+
+        opening.style.display = "none";
+
+        loadQuestion();
+
+    }, 600);
+}
+
+
+/* ================= TAMPILKAN SOAL ================= */
+
+function loadQuestion() {
+
+    const q =
+        questions[currentQuestion];
+
+    numberElement.innerText =
+        `Soal ${currentQuestion + 1}/${questions.length}`;
+
+    questionElement.innerText =
+        q.question;
+
+    optionsElement.innerHTML = "";
+
+    nextButton.style.display = "none";
+
+    feedbackElement.className =
+        "feedback";
+
+    feedbackElement.innerText = "";
+
+
+    q.options.forEach((option, index) => {
+
+        const button =
+            document.createElement("button");
+
+        button.classList.add("option");
+
+        button.innerText =
+            String.fromCharCode(65 + index)
+            + ". "
+            + option;
+
+        button.onclick = () =>
+            selectAnswer(button, index);
+
+        optionsElement.appendChild(button);
+
+    });
+
+}
+
+
+/* ================= CEK JAWABAN ================= */
+
+function selectAnswer(button, selectedIndex) {
+
+    const correctIndex =
+        questions[currentQuestion].answer;
+
+    const allOptions =
+        document.querySelectorAll(".option");
+
+
+    /* Matikan semua tombol */
+
+    allOptions.forEach(option => {
+
+        option.disabled = true;
+
+    });
+
+
+    /* JIKA BENAR */
+
+    if (selectedIndex === correctIndex) {
+
+        button.classList.add("correct");
+
+        score += 10;
+
+        scoreElement.innerText =
+            "Skor: " + score;
+
+        feedbackElement.className =
+            "feedback correct-feedback";
+
+        feedbackElement.innerText =
+            "✅ BENAR! Jawaban kamu tepat.";
+
+    }
+
+
+    /* JIKA SALAH */
+
+    else {
+
+        button.classList.add("wrong");
+
+        allOptions[correctIndex]
+            .classList.add("correct");
+
+        feedbackElement.className =
+            "feedback wrong-feedback";
+
+        feedbackElement.innerText =
+            "❌ SALAH! Jawaban yang benar adalah: "
+            + questions[currentQuestion]
+                .options[correctIndex];
+
+    }
+
+
+    nextButton.style.display =
+        "block";
+}
+
+
+/* ================= SOAL BERIKUTNYA ================= */
+
+function nextQuestion() {
+
+    currentQuestion++;
+
+
+    if (
+        currentQuestion <
+        questions.length
+    ) {
+
+        loadQuestion();
+
+    }
+
+    else {
+
+        showResult();
+
+    }
+
+}
+
+
+/* ================= HASIL ================= */
+
+function showResult() {
+
+    document.getElementById("quizBox")
+        .style.display = "none";
+
+    document.getElementById("result")
+        .style.display = "block";
+
+
+    document.getElementById("finalScore")
+        .innerText = score + "/100";
+
+
+    let message = "";
+
+
+    if (score >= 90) {
+
+        message =
+            "🌟 Luar biasa! Pengetahuanmu tentang pencegahan narkoba sangat baik.";
+
+    }
+
+    else if (score >= 70) {
+
+        message =
+            "👏 Bagus! Kamu sudah memahami sebagian besar materi.";
+
+    }
+
+    else if (score >= 50) {
+
+        message =
+            "👍 Cukup baik. Pelajari lagi informasi tentang bahaya narkoba.";
+
+    }
+
+    else {
+
+        message =
+            "💪 Tetap semangat! Pelajari kembali materi tentang pencegahan narkoba.";
+
+    }
+
+
+    document.getElementById("message")
+        .innerText = message;
+
+}
+
+
+/* ================= MAIN LAGI ================= */
+
+function restartGame() {
+
+    currentQuestion = 0;
+
+    score = 0;
+
+    scoreElement.innerText =
+        "Skor: 0";
+
+    document.getElementById("result")
+        .style.display = "none";
+
+    document.getElementById("quizBox")
+        .style.display = "block";
+
+    loadQuestion();
+
+}
+
+</script>
+
+</body>
+</html>
